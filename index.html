@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceWatch</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e7ec;--brand:#3346d3;--good:#087a4b;--goodbg:#e5f6ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--brand);color:#fff;padding:28px 16px}
+.wrap{max-width:1000px;margin:auto}
+header h1{margin:0;font-size:2rem}
+header p{margin:4px 0 0}
+main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;min-width:0}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input,select{flex:1 1 140px;min-width:0}
+button{cursor:pointer;background:var(--brand);color:#fff;border-color:var(--brand)}
+button.alt{background:#fff;color:var(--brand)}
+.product{cursor:pointer;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin-bottom:8px}
+.product.on{border:2px solid var(--brand)}
+.badge{display:inline-block;background:var(--goodbg);color:var(--good);border-radius:20px;padding:1px 10px;font-size:.8rem;font-weight:600}
+.muted{color:var(--muted);font-size:.9rem}
+.advice{background:var(--goodbg);border-radius:10px;padding:12px;margin:12px 0}
+svg{width:100%;height:auto;display:block}
+.legend span{margin-right:14px;font-size:.85rem;white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{width:100%;min-height:110px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+#toast{position:fixed;right:16px;bottom:16px;left:16px;max-width:380px;margin-left:auto;background:var(--good);color:#fff;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px #0004;display:none}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;z-index:2}
+nav .wrap{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted)}
+nav button.on{background:var(--brand);color:#fff}
+.page[hidden]{display:none}
+.hero{text-align:center;padding:40px 18px}
+.hero h2{font-size:1.8rem}
+.stat b{display:block;font-size:1.6rem;color:var(--brand)}
+.stat{margin:0}
+.stats{margin-bottom:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.win{background:var(--goodbg);color:var(--good);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:16px;font-size:.85rem}
+
+/* theme */
+:root{--brand:#6d4aff;--bg:#f5f3ff}
+body{background:radial-gradient(900px 500px at 0 0,#e7dfff,transparent),radial-gradient(900px 600px at 100% 30%,#d9f3ff,transparent),var(--bg);background-attachment:fixed;min-height:100vh}
+header{background:linear-gradient(120deg,#1b1145,#5b35e8 60%,#c14fd0);padding:30px 16px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:2.2rem;letter-spacing:-1px}
+nav{background:#ffffffd9;backdrop-filter:blur(10px);box-shadow:0 4px 20px #3b1d8f12}
+nav button{border-radius:30px}
+nav button.on,button:not(.alt):not(.product):not(nav button),.hero button{background:linear-gradient(120deg,#6d4aff,#b04ae0);border-color:transparent}
+button{transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 16px #5b35e833}
+.card{border-radius:20px;box-shadow:0 10px 30px #3b1d8f14;border-color:#ece8ff}
+.page>.grid>.card:not(.stat){transition:transform .2s}
+#home .grid>.card:hover{transform:translateY(-6px)}
+.hero{background:linear-gradient(135deg,#1b1145,#5b35e8 65%,#c14fd0);color:#fff;padding:64px 18px;border:0}
+.hero h2{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.15;letter-spacing:-1px}
+.hero button{background:#fff;color:#3c1fb0;border-radius:30px;padding:13px 30px;font-weight:700}
+.stat{border-top:5px solid var(--brand)}
+.stat:nth-child(2){border-top-color:#0f9d77}.stat:nth-child(3){border-top-color:#e8710a}
+.page{animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#login{position:fixed;inset:0;z-index:10;display:flex;overflow:auto;padding:16px;background:linear-gradient(135deg,#140c38,#4a2bd1 60%,#c14fd0)}
+#login[hidden]{display:none}
+#login form{margin:auto;width:100%;max-width:380px;flex-direction:column;background:#fff;padding:32px 26px;border-radius:24px;box-shadow:0 30px 70px #0006;animation:in .5s ease}
+#login h2{font-size:1.8rem;margin:0;text-align:center}
+#login p{margin:0 0 8px;text-align:center}
+#login input,#login button{flex:none;width:100%;padding:13px}
+header button{background:#ffffff26!important;border:1px solid #fff6!important}
+</style>
+</head>
+<body>
+<div id="login">
+<form id="loginForm">
+<h2>PriceWatch</h2>
+<p class="muted">Sign in to see your wishlist</p>
+<input id="user" placeholder="Your name" required maxlength="30" autocomplete="off">
+<input id="pin" type="password" placeholder="Demo PIN: 1234" required autocomplete="off">
+<button>Log in</button>
+<p id="loginError" class="muted" role="alert"></p>
+<p class="muted">Demo login only. Do not enter a real password.</p>
+</form>
+</div>
+<header><div class="wrap">
+<div><h1>PriceWatch</h1>
+<p>Set your target price. Track it across stores. Know when to buy.</p>
+</div><div><span id="hello"></span> <button id="logout">Log out</button></div></header>
+
+<nav><div class="wrap">
+<button data-page="home" class="on">Home</button><button data-page="dash">Dashboard</button><button data-page="compare">Compare stores</button><button data-page="alerts">Alerts</button><button data-page="about">About</button>
+</div></nav>
+
+<main class="wrap">
+<div class="page" id="home">
+<section class="card hero">
+<h2>Never miss a price drop again</h2>
+<p>PriceWatch keeps your wishlist, target prices and price history in one place.</p>
+<button data-page="dash">Start tracking</button>
+</section>
+<section class="card"><h2>The problem</h2>
+<p>Priya wants a phone and checks three shopping sites every day. The price drops for six hours in a flash sale, she misses it, and a week later she pays ₹2,000 more.</p></section>
+<h2>How it works</h2>
+<div class="grid">
+<section class="card"><h2>1. Add a product</h2><p>Save it to your wishlist with a target price.</p></section>
+<section class="card"><h2>2. Track prices</h2><p>Record prices from three stores and watch the chart.</p></section>
+<section class="card"><h2>3. Get alerted</h2><p>See a pop-up when a price reaches your target.</p></section>
+<section class="card"><h2>4. Buy smart</h2><p>Check the best-time-to-buy advice and draft a deal request.</p></section>
+</div>
+</div>
+
+<div class="page" id="dash" hidden>
+<div class="grid stats" id="stats"></div>
+<section class="card">
+<h2>Add to wishlist</h2>
+<form id="addForm">
+<input id="name" placeholder="Product name" required maxlength="60">
+<input id="target" type="number" min="1" placeholder="Target price (₹)" required>
+<input id="start" type="number" min="1" placeholder="Current price (₹)" required>
+<select id="startStore" aria-label="Store"></select>
+<button>Add product</button>
+</form>
+</section>
+
+<div class="grid">
+<section class="card">
+<h2>My wishlist</h2>
+<div id="list"></div>
+<button class="alt" id="reset">Reset demo data</button>
+</section>
+
+<section class="card">
+<h2 id="title">Price history</h2>
+<div id="chart"></div>
+<div class="legend" id="legend"></div>
+<div class="advice" id="advice"></div>
+<h2>Record today's price</h2>
+<form id="priceForm">
+<select id="store" aria-label="Store"></select>
+<input id="price" type="number" min="1" placeholder="New price (₹)" required>
+<button>Update</button>
+</form>
+<div class="row">
+<button id="flash">Simulate flash sale</button>
+<button class="alt" id="deal">Draft a deal request</button>
+<button class="alt" id="remove">Remove product</button>
+</div>
+<textarea id="message" hidden aria-label="Deal request message"></textarea>
+</section>
+</div>
+</div>
+
+<div class="page" id="compare" hidden>
+<section class="card"><h2>Compare stores</h2>
+<p class="muted">The cheapest store for each product is highlighted.</p>
+<div class="scroll" id="table"></div>
+<div class="row"><button id="export">Download price history (CSV)</button></div></section>
+</div>
+
+<div class="page" id="alerts" hidden>
+<section class="card"><h2>Alert history</h2><div id="log"></div></section>
+</div>
+
+<div class="page" id="about" hidden>
+<section class="card"><h2>About PriceWatch</h2>
+<p>A student prototype for problem statement P131, Agentic Personal Shopping Negotiator (theme: Smart Automation).</p></section>
+<section class="card"><h2>Questions</h2>
+<details><summary>Are these live prices?</summary><p>No. The stores and starting prices are sample data, and new prices are entered by hand.</p></details>
+<details><summary>How is "best time to buy" decided?</summary><p>Simple rules compare the current price with your target and the lowest price in the last 30 days.</p></details>
+<details><summary>Does it negotiate by itself?</summary><p>No. It drafts a message that you can copy and send.</p></details>
+<details><summary>Where is my data kept?</summary><p>In your own browser.</p></details></section>
+<section class="card"><h2>Future scope</h2>
+<ul><li>Automatic price fetching from permitted store APIs</li><li>Email or WhatsApp alerts</li><li>User accounts that sync across devices</li></ul></section>
+</div>
+</main>
+<footer>Student prototype. Store names and starting prices are sample data.</footer>
+<div id="toast" role="alert"></div>
+
+<script>
+const STORES=["BazaarOne","KartHub","DealDock"], COLORS=["#3346d3","#e8710a","#0f9d77"], N=30, KEY="pricewatch-v1";
+const $=id=>document.getElementById(id);
+const rupee=n=>"₹"+Number(n).toLocaleString("en-IN");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString("en-CA")};
+
+function sample(name,target,base){
+  const history=[];
+  for(let i=13;i>=0;i--){
+    const p=STORES.map((_,s)=>Math.round(base*(1+0.04*Math.sin(i/2+s*2)+s*0.008)));
+    history.push({date:dayKey(i),prices:p});
+  }
+  return {name,target,history};
+}
+const demo=()=>[sample("Smartphone 128GB",18000,19500),sample("Wireless earbuds",1800,2200),sample("Laptop backpack",900,1150),sample("Smartwatch",3000,3600),sample("Mixer grinder",2500,2999)];
+
+let items;
+try{items=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(items))items=demo();
+let current=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+
+const valid=a=>a.filter(x=>x!=null);
+const latest=it=>it.history[it.history.length-1].prices;
+const best=it=>Math.min(...valid(latest(it)));
+
+function advice(it){
+  const now=best(it), store=STORES[latest(it).indexOf(now)];
+  const since=dayKey(N-1);
+  const recent=it.history.filter(h=>h.date>=since);
+  const low=Math.min(...recent.flatMap(h=>valid(h.prices)));
+  const head=`Best price now: <b>${rupee(now)}</b> at ${store}. `;
+  if(recent.length<5)return head+"<b>Not enough history yet.</b> Record prices for a few more days.";
+  if(now<=it.target)return head+"<b>Buy now:</b> it is at or below your target.";
+  if(now<=low)return head+`<b>Good time to buy:</b> lowest in the last ${N} days, though still above your target.`;
+  if(now<=low*1.03)return head+`<b>Close to the low:</b> within 3% of the ${N}-day lowest (${rupee(low)}).`;
+  return head+`<b>Wait:</b> the ${N}-day lowest was ${rupee(low)}.`;
+}
+
+function chart(it){
+  const h=it.history.slice(-N), all=h.flatMap(d=>valid(d.prices)).concat(it.target);
+  let min=Math.min(...all), max=Math.max(...all);
+  const pad=(max-min)*0.1||50; min-=pad; max+=pad;
+  const x=i=>h.length<2?330:70+i*(515/(h.length-1)), y=v=>20+(max-v)/(max-min)*220;
+  let s=`<svg viewBox="0 0 600 280" role="img" aria-label="Price history chart">`;
+  for(let k=0;k<5;k++){const v=min+(max-min)*k/4;s+=`<line x1="70" x2="585" y1="${y(v)}" y2="${y(v)}" stroke="#e4e7ec"/><text x="62" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#667085">${rupee(Math.round(v))}</text>`}
+  s+=`<line x1="70" x2="585" y1="${y(it.target)}" y2="${y(it.target)}" stroke="#c0262d" stroke-width="2" stroke-dasharray="6 5"/>`;
+  STORES.forEach((_,j)=>{
+    const pts=h.map((d,i)=>d.prices[j]==null?null:[x(i),y(d.prices[j])]).filter(Boolean);
+    s+=`<polyline fill="none" stroke="${COLORS[j]}" stroke-width="2.5" points="${pts.join(" ")}"/>`;
+    pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${COLORS[j]}"/>`);
+  });
+  s+=`<text x="70" y="270" font-size="12" fill="#667085">${h[0].date}</text><text x="585" y="270" text-anchor="end" font-size="12" fill="#667085">${h[h.length-1].date}</text></svg>`;
+  return s;
+}
+
+function render(){
+  extras();
+  $("list").innerHTML=items.map((it,i)=>`<button class="product ${i===current?"on":""}" data-i="${i}"><b>${esc(it.name)}</b><br><span class="muted">Now ${rupee(best(it))} · Target ${rupee(it.target)}</span> ${best(it)<=it.target?'<span class="badge">Target hit</span>':""}</button>`).join("")||'<p class="muted">Your wishlist is empty.</p>';
+  const it=items[current];
+  ["price","store","flash","deal","remove"].forEach(id=>$(id).disabled=!it);
+  $("title").textContent=it?it.name:"Price history";
+  $("chart").innerHTML=it?chart(it):"";
+  $("advice").innerHTML=it?advice(it):"Add a product to start tracking.";
+  $("legend").innerHTML=STORES.map((s,i)=>`<span><i style="background:${COLORS[i]}"></i>${s}</span>`).join("")+'<span><i style="background:#c0262d"></i>Your target</span>';
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==id);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.page===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+const LOG="pricewatch-alerts";
+let log;
+try{log=JSON.parse(localStorage.getItem(LOG))}catch(e){}
+if(!Array.isArray(log))log=[];
+
+function extras(){
+  const hit=items.filter(i=>best(i)<=i.target).length;
+  const saving=items.reduce((t,i)=>{const p=valid(latest(i));return t+Math.max(...p)-Math.min(...p)},0);
+  $("stats").innerHTML=[["Products tracked",items.length],["Targets hit",hit],["Saved by picking the cheapest store",rupee(saving)]].map(a=>`<section class="card stat"><b>${a[1]}</b>${a[0]}</section>`).join("");
+  $("table").innerHTML="<table><tr><th>Product</th>"+STORES.map(n=>`<th>${n}</th>`).join("")+"<th>Target</th></tr>"+items.map(i=>`<tr><td>${esc(i.name)}</td>${latest(i).map(p=>`<td class="${p===best(i)?"win":""}">${p==null?"-":rupee(p)}</td>`).join("")}<td>${rupee(i.target)}</td></tr>`).join("")+"</table>";
+  $("log").innerHTML=log.length?log.map(a=>`<p>${esc(a.text)}<br><span class="muted">${esc(a.time)}</span></p>`).join(""):'<p class="muted">No alerts yet. Try a flash sale on the Dashboard.</p>';
+}
+$("export").onclick=()=>{
+  const rows=[["Product","Date",...STORES]];
+  items.forEach(i=>i.history.forEach(h=>rows.push(['"'+i.name.replace(/"/g,'""').replace(/^[=+@-]/,"'$&")+'"',h.date,...h.prices.map(p=>p??"")])));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));
+  a.download="pricewatch.csv";a.click();
+};
+
+let timer;
+function alertUser(text){
+  log.unshift({text,time:new Date().toLocaleString("en-IN")});log=log.slice(0,20);
+  try{localStorage.setItem(LOG,JSON.stringify(log))}catch(e){}
+  extras();
+  $("toast").textContent=text;$("toast").style.display="block";
+  clearTimeout(timer);timer=setTimeout(()=>$("toast").style.display="none",6000);
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("PriceWatch",{body:text})}catch(e){}
+}
+function askPermission(){try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+
+function record(it,store,price){
+  let last=it.history[it.history.length-1];
+  if(last.date!==dayKey()){last={date:dayKey(),prices:[...last.prices]};it.history.push(last)}
+  last.prices[store]=price;
+  save();render();
+  if(price<=it.target)alertUser(`Price drop! ${it.name} is ${rupee(price)} at ${STORES[store]} (target ${rupee(it.target)}).`);
+}
+
+STORES.forEach((s,i)=>{$("store").add(new Option(s,i));$("startStore").add(new Option(s,i))});
+$("list").onclick=e=>{const b=e.target.closest("[data-i]");if(b){current=+b.dataset.i;$("message").hidden=true;render()}};
+$("addForm").onsubmit=e=>{
+  e.preventDefault();askPermission();
+  const name=$("name").value.trim();if(!name)return;
+  const store=+$("startStore").value, prices=[null,null,null];
+  items.push({name,target:+$("target").value,history:[{date:dayKey(),prices}]});
+  current=items.length-1;$("message").hidden=true;
+  record(items[current],store,+$("start").value);
+  e.target.reset();
+};
+$("priceForm").onsubmit=e=>{e.preventDefault();askPermission();record(items[current],+$("store").value,+$("price").value);$("price").value=""};
+$("flash").onclick=()=>{askPermission();const it=items[current];record(it,+$("store").value,Math.round(it.target*0.97))};
+$("deal").onclick=()=>{
+  const it=items[current],now=best(it);
+  $("message").value=`Hello, I am interested in buying the ${it.name}. The lowest price I am tracking is ${rupee(now)} at ${STORES[latest(it).indexOf(now)]}. My budget is ${rupee(it.target)}. Can you match this or offer a better deal? Thank you.`;
+  $("message").hidden=false;
+};
+$("remove").onclick=()=>{if(confirm("Remove this product?")){items.splice(current,1);current=0;$("message").hidden=true;save();render()}};
+$("reset").onclick=()=>{if(confirm("Replace your wishlist with the demo data?")){items=demo();current=0;$("message").hidden=true;save();render()}};
+render();
+
+const USER="pricewatch-user";
+function enter(name){$("hello").textContent=name?"Hi, "+name:"";$("login").hidden=!!name}
+let who="";try{who=localStorage.getItem(USER)||""}catch(e){}
+enter(who);
+$("loginForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("user").value.trim();
+  if(!name||$("pin").value!=="1234"){$("loginError").textContent="Enter your name and the demo PIN 1234.";return}
+  try{localStorage.setItem(USER,name)}catch(e){}
+  e.target.reset();$("loginError").textContent="";showPage("home");enter(name);
+};
+$("logout").onclick=()=>{try{localStorage.removeItem(USER)}catch(e){}enter("")};
+</script>
+</body>
+</html>
